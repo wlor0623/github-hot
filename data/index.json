@@ -7,9 +7,10 @@
     "2026-11-26",
     "2026-11-27",
     "2026-11-28",
-    "2026-11-29"
+    "2026-11-29",
+    "2026-11-30"
   ],
-  "latest": "2026-11-29",
+  "latest": "2026-11-30",
   "tracked": [
     "0xPlaygrounds/rig",
     "0xkaka/homeport",
@@ -60,6 +61,7 @@
     "Quill400/windows-image-viewer",
     "QwenLM/qwen-code",
     "R0Y00/Xbox2Windows",
+    "Red2076-arch/waifu2x-image-upscaler-windows",
     "Reukix/Reloc",
     "Riven-639/windows-dwm-blur-glass-customizer",
     "SWE-agent/mini-swe-agent",
@@ -74,6 +76,7 @@
     "XiaoYouChR/Ghost-Downloader-3",
     "Zettrox/ztrx",
     "ZhuLinsen/daily_stock_analysis",
+    "ZiZc3/VI-Patch",
     "ZigZagBoi1/ScarlettPort",
     "a2ui-project/a2ui",
     "ag-ui-protocol/ag-ui",
@@ -94,6 +97,7 @@
     "awslabs/cli-agent-orchestrator",
     "backnotprop/plannotator",
     "bearclicache812/insomnia-pro-win",
+    "beautifulrem/tdl-next",
     "bendlang/bend",
     "birddebug/cinema-4d-win",
     "block/buzz",
@@ -101,6 +105,7 @@
     "boringmarketer/boring-marketing-skills",
     "cathrynlavery/diagram-design",
     "chuanqisun/spaceship",
+    "chunkbuffer/gemma-3-local-ai-win64",
     "cli/cli",
     "colbymchenry/codegraph",
     "crhywun/g1-acq",
@@ -111,6 +116,7 @@
     "danx1905k8/war-thunder-realistic-tank-outline-thermal-portable-x64",
     "datazip-inc/olake-go",
     "davila7/claude-code-templates",
+    "dazacode/vilauncher",
     "deep-patch-true/synchro-arts-revoice-pro-5-win",
     "deterministic-machines/deslop-please",
     "docker/compose",
@@ -152,6 +158,7 @@
     "lbjlaq/Antigravity-Manager",
     "leaf7684/windows-modern-media-player",
     "leanprover-community/riemann-hypothesis",
+    "linjiejim/ohmwork",
     "lobehub/lobehub",
     "louis-e/arnis",
     "lsernau/grh-lean",
@@ -206,6 +213,7 @@
     "rustfs/rustfs",
     "samuelgursky/davinci-resolve-mcp",
     "siliconjungle/shapeshift-labs-ink-studio",
+    "sol1560/Captae",
     "solidjs/solid",
     "solv4626/steam-achievement-manager-windows",
     "sous-labs/songe",
@@ -215,6 +223,7 @@
     "superdesigndev/treg",
     "sybil-solutions/inference-optimisation-skill",
     "sybil-solutions/skill-distill",
+    "syscall879/nsp-box-emulator-x64",
     "t8y2/dbx",
     "tianma-if/edgeever",
     "tobi/qmd",
@@ -241,5 +250,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-11-29T23:37:40+00:00"
+  "generated_at": "2026-11-30T05:34:25+00:00"
 }
