@@ -13,3 +13,5 @@ public/
 # 会话产物
 .playwright-mcp/
 .zcode/
+.v2c/
+out/

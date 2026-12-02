@@ -3,23 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitHub 热门监控</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+<title>GitHub 7天爆款与热门监控</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap header-row">
-    <h1>📊 GitHub 热门监控</h1>
+    <div>
+      <h1>🚀 GitHub 7天爆款与热门监控</h1>
+      <div class="subtitle muted">多窗口全站扫描 · 真实 7 天 Star 增速 · 自动反刷星过滤 · 黑马潜力识别</div>
+    </div>
     <div class="controls">
       <select id="date-select" title="选择日期"></select>
       <span id="header-meta" class="muted"></span>
     </div>
   </div>
   <nav class="tabs wrap">
-    <button class="tab-btn active" data-tab="trending">🔥 Trending</button>
-    <button class="tab-btn" data-tab="radar">🚀 新项目雷达</button>
-    <button class="tab-btn" data-tab="gainers">📈 Star 涨幅</button>
+    <button class="tab-btn active" data-tab="breakout">🚀 7天爆款榜</button>
+    <button class="tab-btn" data-tab="gainers">📈 24h 涨幅</button>
+    <button class="tab-btn" data-tab="trending">🔥 Trending</button>
+    <button class="tab-btn" data-tab="radar">🆕 7日新星</button>
     <button class="tab-btn" data-tab="history">📉 历史趋势</button>
     <button class="tab-btn" data-tab="report">📄 推送日报</button>
   </nav>
@@ -30,7 +34,51 @@
     <p>暂无数据快照 —— 等 GitHub Actions 首次运行完成后刷新本页。</p>
   </div>
 
-  <section id="panel-trending" class="tab-panel">
+  <!-- 首屏：近 7 天爆款潜力榜 -->
+  <section id="panel-breakout" class="tab-panel">
+    <div id="breakout-summary" class="summary-strip"></div>
+
+    <div class="breakout-toolbar">
+      <div class="view-pills" id="view-pills">
+        <button class="pill active" data-view="potential">黑马潜力（默认）</button>
+        <button class="pill" data-view="pure7d">7天纯增量 TOP</button>
+        <button class="pill" data-view="new30d">极速新星 (≤30天)</button>
+        <button class="pill" data-view="sleeper">沉寂起飞 (>30天)</button>
+        <button class="pill" data-view="accel">加速爆发</button>
+      </div>
+      <div class="filters-row">
+        <select id="b-size-select" title="Star 体量区间">
+          <option value="all">全部体量</option>
+          <option value="lt2k">&lt; 2k 星（超早期）</option>
+          <option value="2k_10k">2k ~ 10k 星（黑马主力）</option>
+          <option value="10k_30k">10k ~ 30k 星（准爆款）</option>
+          <option value="gt30k">30k+ 星（大户）</option>
+        </select>
+        <select id="b-lang-select" title="编程语言">
+          <option value="">全部语言</option>
+        </select>
+        <input id="b-search-input" type="search" placeholder="搜索仓库名 / 描述 / 标签…">
+        <span id="b-count-label" class="muted"></span>
+      </div>
+    </div>
+
+    <div id="breakout-list" class="repo-list"></div>
+
+    <details id="spam-details" class="spam-panel" hidden>
+      <summary id="spam-summary">🛡️ 已自动过滤疑似刷星 / 异常仓库</summary>
+      <p class="muted" style="margin:8px 0 10px">以下仓库因极低 Fork 比、模板化刷星特征或瞬间脉冲增长被自动移出主榜，透明留档供核查：</p>
+      <div id="spam-table-wrap"></div>
+    </details>
+  </section>
+
+  <!-- 24h 涨幅 -->
+  <section id="panel-gainers" class="tab-panel" hidden>
+    <p class="panel-note muted">跟踪仓库最近 24h 归一化 Star 日速排行（已过滤疑似刷星库）；高亮行 = 触发涨速告警。</p>
+    <div id="gainers-wrap"></div>
+  </section>
+
+  <!-- Trending 镜像 -->
+  <section id="panel-trending" class="tab-panel" hidden>
     <div class="filters">
       <select id="since-select"></select>
       <select id="lang-select"></select>
@@ -38,16 +86,13 @@
     <div id="trending-list" class="repo-list"></div>
   </section>
 
+  <!-- 7日新星雷达 -->
   <section id="panel-radar" class="tab-panel" hidden>
-    <p class="panel-note muted">最近 N 天创建且 star 已达标的新仓库（按 star 排序）—— 也许还没上 trending 的新星。</p>
+    <p class="panel-note muted">最近 7 天创建且通过反刷星过滤的高星新仓库（按总 Star 排序）。</p>
     <div id="radar-list" class="repo-list"></div>
   </section>
 
-  <section id="panel-gainers" class="tab-panel" hidden>
-    <p class="panel-note muted">跟踪仓库 24h star 增量排行；高亮行 = 触发涨速告警。首日数据需预热（至少两次采样）。</p>
-    <div id="gainers-wrap"></div>
-  </section>
-
+  <!-- 历史趋势 -->
   <section id="panel-history" class="tab-panel" hidden>
     <div class="filters">
       <input id="repo-input" list="repo-datalist" placeholder="输入 owner/repo 加入对比曲线">
@@ -58,6 +103,7 @@
     <div id="history-chart"></div>
   </section>
 
+  <!-- 推送日报 -->
   <section id="panel-report" class="tab-panel" hidden>
     <p class="panel-note muted">每日推送到飞书 / 钉钉 / 企业微信的内容存档：</p>
     <pre id="digest-text" class="digest"></pre>

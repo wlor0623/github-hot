@@ -1,6 +1,13 @@
 name: monitor
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'site/**'
+      - 'config.json'
+      - '.github/workflows/monitor.yml'
   schedule:
     # 全量运行须与 src/config.py 的 DAILY_CRON 保持一致
     - cron: '0 0 * * *'    # 08:00 北京时间：全量（榜单+雷达+日报+推送）
@@ -48,7 +55,7 @@ jobs:
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           TRIGGERED_SCHEDULE: ${{ github.event.schedule }}
-        run: python -m src.main --mode "${{ inputs.mode || 'auto' }}"
+        run: python -m src.main --mode "${{ github.event_name == 'push' && 'daily' || inputs.mode || 'auto' }}"
 
       - name: 组装站点
         run: python -m src.build_site
