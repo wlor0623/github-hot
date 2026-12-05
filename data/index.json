@@ -100,6 +100,7 @@
     "Forward-Future/scarlet",
     "FrigadeHQ/yogurt",
     "FujiwaraChoki/supoclip",
+    "FurrOS-linux/FurrOS",
     "Futureppo/fuck_baidunetdisk",
     "Gloridust/WowType",
     "Goblinmine/homelab-diagram",
@@ -191,6 +192,7 @@
     "ProjectLeonida/mandy",
     "ProtonMail/WebClients",
     "Quill400/windows-image-viewer",
+    "QuiverLauncher/quiver-launcher",
     "QwenAudio/Qwen-Audio-Jev",
     "QwenLM/qwen-code",
     "R0Y00/Xbox2Windows",
@@ -250,7 +252,6 @@
     "Vigil-SOC/vigil",
     "Vincentwei1021/video-shotcraft",
     "Viren070/AIOStreams",
-    "Vitlikxbox/FurrOS",
     "VoltAgent/awesome-design-md",
     "Wangdev0/ebti",
     "Wei-Shaw/sub2api",
@@ -771,7 +772,6 @@
     "t8y2/dbx",
     "tailscale/tailcat",
     "tangency-labs/solidcraft",
-    "tgeorgiadis/quiver-launcher",
     "theNetworkChuck/the-burrow",
     "thesysdev/openui",
     "thorvg/thorvg",
@@ -859,5 +859,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-05T05:34:55+00:00"
+  "generated_at": "2026-12-05T15:01:22+00:00"
 }
