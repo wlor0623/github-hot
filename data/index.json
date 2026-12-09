@@ -109,7 +109,7 @@
     "DefectDojo/django-DefectDojo",
     "DelSkayn/rquickjs",
     "Delta-0126/unity-game-modding-framework",
-    "DelusionalWizard/DelusionFix",
+    "DelusionalWizard/Delusion",
     "DependencyTrack/dependency-track",
     "DiamondGrackle/crypto-arbitrage-scanner",
     "Dicklesworthstone/coding_agent_session_search",
@@ -147,6 +147,7 @@
     "Forward-Future/scarlet",
     "FrigadeHQ/yogurt",
     "FujiwaraChoki/supoclip",
+    "FurrOS-linux/FurrOS",
     "Futureppo/fuck_baidunetdisk",
     "GTAI-1/flow-mcp",
     "Gaurav-Gosain/tuios",
@@ -450,7 +451,6 @@
     "alesha-pro/llm.asm",
     "alexeyw/lot-map",
     "alexgreensh/anidoodle",
-    "alexmoondev/FurrOS",
     "alexsergivan/kwant",
     "alibaba/open-code-review",
     "aliyun/terraform-provider-alicloud",
@@ -1165,7 +1165,6 @@
     "seedds/nxnative",
     "serilog/serilog",
     "serveroshq/panel",
-    "sfthtdy/sh8sh",
     "sfumato-ai/seppia",
     "sfumato-ai/tela",
     "shanselman/gputaskman",
@@ -1304,6 +1303,7 @@
     "veristack-ai/id-document-verification-api-python",
     "veristack-ai/synthetic-test-documents-api-javascript",
     "veristack-ai/synthetic-test-documents-api-python",
+    "vfgfjuuk/ght",
     "viante-ai/face-recognition",
     "viante-ai/free-face-recognition",
     "vimeo/psalm",
@@ -1392,5 +1392,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-09T09:30:56+00:00"
+  "generated_at": "2026-12-09T19:51:22+00:00"
 }
