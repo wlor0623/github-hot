@@ -100,6 +100,8 @@ def search_multi_window(client, cfg: dict) -> dict:
 
     candidates = list(by_key.values())
     candidates.sort(key=lambda x: -x["stars"])
+    # 7 日新星按创建时间倒序：最新发布的排最前（每天看新仓库的场景）
+    new_7d_list.sort(key=lambda x: x.get("created_at") or "", reverse=True)
     return {
         "candidates": candidates,
         "new_7d": new_7d_list[:top],

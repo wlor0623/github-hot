@@ -51,6 +51,16 @@ def _age_days(created_at: str | None) -> int:
     return max(0, (datetime.now(timezone.utc) - dt).days)
 
 
+def _fmt_created(created_at: str | None) -> str:
+    """创建时间展示：`12-08 · 1天前`（每天更新场景下按发布日期看新鲜度）。"""
+    age = _age_days(created_at)
+    date_txt = ""
+    if created_at:
+        dt = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
+        date_txt = dt.strftime("%m-%d")
+    return f"{date_txt} · {fmt_age(float(age))}前" if date_txt else fmt_age(float(age))
+
+
 def build_digest(
     cfg: dict,
     breakout: list,
@@ -61,9 +71,24 @@ def build_digest(
     date_str: str,
     filtered_count: int = 0,
 ) -> str:
-    """生成纯文本推送摘要（三个 webhook 渠道共用，置顶「近 7 天爆款潜力榜」）。"""
+    """生成纯文本推送摘要（三个 webhook 渠道共用，首屏 7日新星 + 爆款潜力榜）。"""
     digest_cfg = cfg["digest"]
     lines = [f"🚀 GitHub 7天爆款与热门日报 {date_str}"]
+
+    # 首屏：7日新星（按发布时间倒序，最新发布排最前）
+    top_r = sorted(radar, key=lambda it: it.get("created_at") or "", reverse=True)[
+        :digest_cfg.get("radar_top", 10)
+    ]
+    if top_r:
+        days = cfg.get("radar", {}).get("days", 7)
+        lines += ["", f"🆕 7日新星（近{days}天创建 · 按发布时间倒序）"]
+        for i, it in enumerate(top_r, 1):
+            age_txt = fmt_age(float(_age_days(it.get("created_at"))))
+            lines.append(
+                f"{i}. {it['full_name']}  ★{fmt_stars(it['stars'])}（{age_txt}前创建）"
+            )
+            if it.get("description"):
+                lines.append(f"   {cut(it['description'], 48)}")
 
     top_b = breakout[:digest_cfg.get("breakout_top", 10)]
     if top_b:
@@ -146,7 +171,27 @@ def build_markdown(
     if warnings:
         L += ["", "> ⚠️ 部分数据源异常：" + "；".join(warnings)]
 
-    # 1) 近 7 天爆款潜力榜（黑马优先 TOP20）
+    def repo_table(rows, extra_header, fmt_extra):
+        out = ["| # | 仓库 | 语言 | Star | " + extra_header + " | 描述 |",
+               "|---|---|---|---|---|---|"]
+        for i, it in enumerate(rows, 1):
+            out.append(
+                f"| {i} | [{it['full_name']}]({it['url']}) "
+                f"| {it.get('language') or '-'} | {fmt_stars(it.get('stars'))} "
+                f"| {fmt_extra(it)} | {cut(it.get('description'), 40)} |"
+            )
+        return out
+
+    # 1) 7日新星雷达（首屏：近 N 天创建 · 按发布时间倒序，最新发布排最前）
+    if radar:
+        r = cfg["radar"]
+        radar_sorted = sorted(radar, key=lambda it: it.get("created_at") or "", reverse=True)
+        L += ["", f"## 🆕 7日新星（近 {r['days']} 天创建 · 按发布时间倒序 · 已过滤刷星）", ""]
+        L += repo_table(
+            radar_sorted[:digest_cfg["radar_top"]], "创建（日期 · 库龄）", lambda it: _fmt_created(it.get("created_at"))
+        )
+
+    # 2) 近 7 天爆款潜力榜（黑马优先 TOP20）
     if breakout:
         L += ["", "## 🚀 近 7 天爆款潜力榜（黑马优先 TOP20）", ""]
         L += [
@@ -169,7 +214,7 @@ def build_markdown(
                 f"| {cut(it.get('description'), 36)} |"
             )
 
-        # 2) 近 7 天纯增量 TOP10（不限体量）
+        # 2b) 近 7 天纯增量 TOP10（不限体量）
         pure_top = sorted(breakout, key=lambda x: -x["delta_7d"])[:10]
         L += ["", "## ⚡ 近 7 天 Star 纯增量 TOP10（不限体量）", ""]
         L += ["| # | 仓库 | 语言 | 7天增量 | 总Star | Fork比 | 来源 | 描述 |",
@@ -212,24 +257,7 @@ def build_markdown(
                 + (f" · {cut(g.get('description'), 55)}" if g.get("description") else "")
             )
 
-    def repo_table(rows, extra_header, fmt_extra):
-        out = ["| # | 仓库 | 语言 | Star | " + extra_header + " | 描述 |",
-               "|---|---|---|---|---|---|"]
-        for i, it in enumerate(rows, 1):
-            out.append(
-                f"| {i} | [{it['full_name']}]({it['url']}) "
-                f"| {it.get('language') or '-'} | {fmt_stars(it.get('stars'))} "
-                f"| {fmt_extra(it)} | {cut(it.get('description'), 40)} |"
-            )
-        return out
-
-    # 5) 清洗后的新项目雷达
-    if radar:
-        r = cfg["radar"]
-        L += ["", f"## 🆕 新项目雷达（近 {r['days']} 天创建 · 已过滤刷星）", ""]
-        L += repo_table(radar[:digest_cfg["radar_top"]], "创建", lambda it: f"{_age_days(it.get('created_at'))} 天前")
-
-    # 6) Trending 镜像
+    # 5) Trending 镜像
     for since in board:
         title = {"daily": "🔥 Trending 日榜", "weekly": "📊 Trending 周榜"}.get(since, since)
         L += ["", f"## {title}"]
@@ -238,7 +266,7 @@ def build_markdown(
             L += ["", f"### {name}（TOP{digest_cfg['trending_top']}）", ""]
             L += repo_table(items[:digest_cfg["trending_top"]], "增量", lambda it: f"+{it.get('period_stars', 0)}")
 
-    # 7) 透明反刷星审计
+    # 6) 透明反刷星审计
     if breakout_filtered:
         L += ["", f"## 🛡️ 已过滤疑似刷星 / 异常仓库（共 {spam_cnt} 个，展示前 10）", ""]
         L += ["| 仓库 | Star | Fork | 过滤原因 |", "|---|---|---|---|"]

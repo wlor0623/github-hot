@@ -7,7 +7,7 @@ const state = {
   index: null,          // {dates, latest, tracked, repo_url, site_url}
   snaps: {},            // date -> snapshot（内存缓存）
   currentDate: null,
-  tab: 'breakout',
+  tab: 'radar',   // 默认打开 7日新星（每天看最新发布的仓库）
   // 爆款榜筛选状态
   bView: 'potential',   // potential | pure7d | new30d | sleeper | accel
   bSize: 'all',         // all | lt2k | 2k_10k | 10k_30k | gt30k
@@ -402,11 +402,14 @@ function renderTrending(snap) {
 }
 
 function renderRadar(snap) {
-  const items = snap.radar || [];
+  // 按创建时间倒序：最新发布的仓库排最前（每天更新内容时先看新库）
+  const items = (snap.radar || [])
+    .slice()
+    .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   $('#radar-list').innerHTML = items.length
     ? items.map(it => {
         const fk = it.forks != null ? `<span>🍴 ${fmtStars(it.forks)}</span>` : '';
-        return repoCard(it, `<span>⭐ ${fmtStars(it.stars)}</span>${fk}<span>⏱ ${fmtAge(null, it.created_at)}</span>`);
+        return repoCard(it, `<span>⭐ ${fmtStars(it.stars)}</span>${fk}<span>📅 ${fmtAge(null, it.created_at)}</span>`);
       }).join('')
     : emptyHint('暂无数据');
 }

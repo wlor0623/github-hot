@@ -20,10 +20,10 @@
     </div>
   </div>
   <nav class="tabs wrap">
-    <button class="tab-btn active" data-tab="breakout">🚀 7天爆款榜</button>
+    <button class="tab-btn active" data-tab="radar">🆕 7日新星</button>
+    <button class="tab-btn" data-tab="breakout">🚀 7天爆款榜</button>
     <button class="tab-btn" data-tab="gainers">📈 24h 涨幅</button>
     <button class="tab-btn" data-tab="trending">🔥 Trending</button>
-    <button class="tab-btn" data-tab="radar">🆕 7日新星</button>
     <button class="tab-btn" data-tab="history">📉 历史趋势</button>
     <button class="tab-btn" data-tab="report">📄 推送日报</button>
   </nav>
@@ -34,8 +34,14 @@
     <p>暂无数据快照 —— 等 GitHub Actions 首次运行完成后刷新本页。</p>
   </div>
 
-  <!-- 首屏：近 7 天爆款潜力榜 -->
-  <section id="panel-breakout" class="tab-panel">
+  <!-- 首屏：7日新星（近 7 天创建 · 按发布时间倒序） -->
+  <section id="panel-radar" class="tab-panel">
+    <p class="panel-note muted">最近 7 天创建且通过反刷星过滤的高星新仓库 —— 按发布时间倒序，最新创建的排最前（每天更新内容先看这里）。</p>
+    <div id="radar-list" class="repo-list"></div>
+  </section>
+
+  <!-- 近 7 天爆款潜力榜 -->
+  <section id="panel-breakout" class="tab-panel" hidden>
     <div id="breakout-summary" class="summary-strip"></div>
 
     <div class="breakout-toolbar">
@@ -84,12 +90,6 @@
       <select id="lang-select"></select>
     </div>
     <div id="trending-list" class="repo-list"></div>
-  </section>
-
-  <!-- 7日新星雷达 -->
-  <section id="panel-radar" class="tab-panel" hidden>
-    <p class="panel-note muted">最近 7 天创建且通过反刷星过滤的高星新仓库（按总 Star 排序）。</p>
-    <div id="radar-list" class="repo-list"></div>
   </section>
 
   <!-- 历史趋势 -->
