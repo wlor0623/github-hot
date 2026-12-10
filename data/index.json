@@ -479,6 +479,7 @@
     "alibaba/open-code-review",
     "aliyun/terraform-provider-alicloud",
     "alpinelinux/aports",
+    "alsnfoiaiofn/niaom",
     "amanbolat/awesome-go-with-stars",
     "amnweb/yasb",
     "amosblomqvist/learnharness",
@@ -835,7 +836,6 @@
     "inertiajs/inertia-django",
     "infiniflow/ragflow",
     "infinitary-labs/infinitary-apps",
-    "infmfe/inff",
     "intel/compute-runtime",
     "intel/llvm",
     "inventree/InvenTree",
@@ -1470,5 +1470,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-10T02:30:29+00:00"
+  "generated_at": "2026-12-10T07:20:03+00:00"
 }
