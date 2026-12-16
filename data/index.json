@@ -1583,6 +1583,7 @@
     "phishdestroy/destroylist",
     "phone-harness/mcp",
     "phone-harness/phone-harness",
+    "pibotspace/PiBot",
     "pierridotite/mobile-agent-testers",
     "pihedy/laravel-cobol",
     "pingdotgg/t3code",
@@ -1940,7 +1941,6 @@
     "vuejs/language-tools",
     "vulnix0x4/a-better-antivirus",
     "vxcontrol/pentagi",
-    "w01fb0ss/PiBot",
     "wailsapp/wails",
     "walidboulanouar/freefall",
     "wall-flipping/SSV2RayTrojanClashSSR",
@@ -2045,5 +2045,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-16T10:49:01+00:00"
+  "generated_at": "2026-12-16T16:38:49+00:00"
 }
