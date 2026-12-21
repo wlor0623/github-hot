@@ -619,7 +619,7 @@
     "Taku-OS/taku-os",
     "TanStack/query",
     "TanStack/router",
-    "TaobaoTmall-AlgorithmProducts/wearact",
+    "TaobaoTmall-AlgorithmProducts/WearAct",
     "TauricResearch/TradingAgents",
     "Tavish9/any4lerobot",
     "TeacherPinpoint/LocalSend",
@@ -665,7 +665,6 @@
     "Velocidex/velociraptor",
     "Vendicated/DiscordPhoenixPatcher",
     "ViceVerse-cz/Serein",
-    "VictorKildahl/cra",
     "Vigil-SOC/vigil",
     "Villageuepincers/GTA6-Vice-City-Port-Research",
     "Vincentwei1021/video-shotcraft",
@@ -990,6 +989,7 @@
     "coworkinc/mailflare",
     "coytx/gora",
     "cr545l/offidia",
+    "crabrowser/cra",
     "crafter-station/Muelle",
     "crazycodeboy/react-native-awesome",
     "crhywun/g1-acq",
@@ -2390,5 +2390,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-21T03:32:44+00:00"
+  "generated_at": "2026-12-21T14:01:42+00:00"
 }
