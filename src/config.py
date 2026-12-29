@@ -13,10 +13,10 @@ DEFAULTS = {
     "trending_sinces": ["daily", "weekly"],
     "radar": {
         "days": 7,
-        "min_stars": 50,
-        "top": 30,
+        "min_stars": 20,
+        "top": 50,
         "windows": {
-            "new_7d": {"min_stars": 50, "per_page": 100},
+            "new_7d": {"min_stars": 20, "per_page": 100},
             "rising_30d": {"min_stars": 150, "per_page": 100},
             "sleeper_180d": {"min_stars": 300, "max_stars": 25000, "per_page": 80},
             "active_updated": {"min_stars": 500, "max_stars": 20000, "per_page": 50},
@@ -42,6 +42,12 @@ DEFAULTS = {
     "track_retention_days": 30,
     "digest": {"breakout_top": 10, "trending_top": 10, "radar_top": 10, "gainers_top": 10},
     "notify": {"feishu": True, "dingtalk": True, "wecom": True},
+    "translate": {
+        "enabled": True,
+        "max_per_run": 300,   # 单次 daily 最多新翻条数（防止首次全量跑爆时长）
+        "concurrency": 6,     # 翻译并发数
+        "timeout": 60,        # 单条请求超时秒数
+    },
     "site_url": "https://wlor0623.github.io/github-hot/",
     "repo_url": "https://github.com/wlor0623/github-hot",
 }

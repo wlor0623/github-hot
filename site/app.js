@@ -79,6 +79,16 @@ function cut(s, n) {
   return s.length > n ? s.slice(0, n) + '…' : s;
 }
 
+/* 描述展示：优先中文翻译（description_zh），悬停 title 可看英文原文 */
+function descHtml(it, n) {
+  const zh = (it.description_zh || '').trim();
+  const orig = (it.description || '').trim();
+  const shown = zh || orig;
+  if (!shown) return '';
+  const title = zh && orig ? ` title="${esc(orig)}"` : '';
+  return `<div class="repo-desc"${title}>${esc(cut(shown, n))}</div>`;
+}
+
 async function fetchJSON(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
@@ -300,7 +310,7 @@ function renderBreakoutList(list) {
             ${it.language ? `<span class="lang-badge">${esc(it.language)}</span>` : ''}
             ${badgesHtml}
           </div>
-          ${it.description ? `<div class="repo-desc">${esc(cut(it.description, 150))}</div>` : ''}
+          ${descHtml(it, 150)}
           ${topicsHtml}
           <div class="repo-meta">
             <span>⭐ ${fmtStars(it.stars)}</span>
@@ -372,7 +382,7 @@ function repoCard(it, metaHtml) {
         <a class="repo-name" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.full_name)}</a>
         ${it.language ? `<span class="lang-badge">${esc(it.language)}</span>` : ''}
       </div>
-      ${it.description ? `<div class="repo-desc">${esc(cut(it.description, 130))}</div>` : ''}
+      ${descHtml(it, 130)}
       <div class="repo-meta">${metaHtml}</div>
     </div>
   </div>`;
@@ -432,7 +442,7 @@ function renderGainers(snap) {
       <td class="delta-up">+${fmtNum(rate)}</td>
       <td class="muted">${esc(winTxt)}</td>
       <td>${g.delta_6h == null ? '-' : `<span class="delta-up">+${fmtNum(g.delta_6h)}</span>`}</td>
-      <td class="muted">${esc(cut(g.description, 55))}</td>
+      <td class="muted">${esc(cut(g.description_zh || g.description, 55))}</td>
     </tr>`;
   }).join('');
   $('#gainers-wrap').innerHTML = `

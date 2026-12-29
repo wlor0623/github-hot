@@ -21,6 +21,7 @@ from src import (
     report,
     tracker,
     trending as trending_mod,
+    translate as translate_mod,
 )
 
 ROOT = config.ROOT
@@ -87,6 +88,29 @@ def _filter_surges(gains: list[dict], threshold: int, anti_cfg: dict) -> list[di
             continue
         surges.append(g)
     return surges
+
+
+def _translate_descriptions(cfg: dict, radar_items: list, breakout_list: list,
+                            board: dict, gains: list) -> None:
+    """批量翻译展示位仓库描述（Index-Translate → 中文），就地注入 description_zh。
+
+    优先级：7日新星 > 爆款榜 > 涨幅榜 > Trending（超出单次上限的顺延到下次运行补齐）。
+    """
+    ordered: list[dict] = []
+    for items in (radar_items, breakout_list, gains):
+        for it in items:
+            if (it.get("description") or "").strip():
+                ordered.append(it)
+    for since_items in board.values():
+        for items in since_items.values():
+            for it in items:
+                if (it.get("description") or "").strip():
+                    ordered.append(it)
+    zh_map = translate_mod.translate_texts(
+        [it["description"].strip() for it in ordered], cfg.get("translate", {})
+    )
+    n = translate_mod.apply_translations(ordered, zh_map)
+    print(f"[translate] 注入中文描述 {n} 条（映射 {len(zh_map)} 条）")
 
 
 def run_daily(cfg: dict, dry_run: bool) -> dict:
@@ -204,6 +228,13 @@ def run_daily(cfg: dict, dry_run: bool) -> dict:
             g["description"] = rec.get("description") or g.get("description", "")
             g["language"] = rec.get("language") or g.get("language")
     tracker.save(DATA_DIR, new_state)
+
+    # 6.5) 批量翻译展示位仓库描述（7日新星/爆款/涨幅/Trending），失败不阻塞主流程
+    try:
+        _translate_descriptions(cfg, radar_items, breakout_list, board, gains)
+    except Exception as e:
+        warnings.append(f"translate: {type(e).__name__}: {e}")
+        print(f"[translate] 失败，跳过中文描述: {e}")
 
     # 7) 生成推送摘要与 Markdown 日报
     clean_gains = [g for g in gains if g["delta_24h"] is not None and g["full_name"] not in filtered_names]

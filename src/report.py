@@ -44,6 +44,11 @@ def cut(text, limit=50) -> str:
     return text[:limit] + "…" if len(text) > limit else text
 
 
+def desc(it: dict, limit: int) -> str:
+    """展示用描述：优先中文翻译（description_zh），回退原文英文。"""
+    return cut(it.get("description_zh") or it.get("description"), limit)
+
+
 def _age_days(created_at: str | None) -> int:
     if not created_at:
         return 0
@@ -88,7 +93,7 @@ def build_digest(
                 f"{i}. {it['full_name']}  ★{fmt_stars(it['stars'])}（{age_txt}前创建）"
             )
             if it.get("description"):
-                lines.append(f"   {cut(it['description'], 48)}")
+                lines.append(f"   {desc(it, 48)}")
 
     top_b = breakout[:digest_cfg.get("breakout_top", 10)]
     if top_b:
@@ -102,7 +107,7 @@ def build_digest(
                 f"（★{fmt_stars(it['stars'])} · {fmt_pct(it.get('growth_rate_7d'))} · {age_txt}）{tags}"
             )
             if it.get("description"):
-                lines.append(f"   {cut(it['description'], 48)}")
+                lines.append(f"   {desc(it, 48)}")
 
     # 补充 7 天纯增量 TOP5 中没进黑马前 10 的大户
     shown = {it["full_name"] for it in top_b}
@@ -178,7 +183,7 @@ def build_markdown(
             out.append(
                 f"| {i} | [{it['full_name']}]({it['url']}) "
                 f"| {it.get('language') or '-'} | {fmt_stars(it.get('stars'))} "
-                f"| {fmt_extra(it)} | {cut(it.get('description'), 40)} |"
+                f"| {fmt_extra(it)} | {desc(it, 40)} |"
             )
         return out
 
@@ -211,7 +216,7 @@ def build_markdown(
                 f"| {fmt_stars(it['stars'])} "
                 f"| {fmt_age(it.get('age_days'))} "
                 f"| {tags} "
-                f"| {cut(it.get('description'), 36)} |"
+                f"| {desc(it, 36)} |"
             )
 
         # 2b) 近 7 天纯增量 TOP10（不限体量）
@@ -229,7 +234,7 @@ def build_markdown(
                 f"| {fmt_stars(it['stars'])} "
                 f"| {fr} "
                 f"| {src} "
-                f"| {cut(it.get('description'), 40)} |"
+                f"| {desc(it, 40)} |"
             )
 
     # 3) 24h 真实涨幅
@@ -243,7 +248,7 @@ def build_markdown(
             win = f"+{g['delta_24h']} ({g['window_hours']}h)" if g.get("window_hours") else "-"
             L.append(
                 f"| {i} | [{g['full_name']}]({g['url']}) | {g.get('language') or '-'} "
-                f"| {fmt_stars(g['stars'])} | +{g['rate_24h']} | {win} | {d6} | {cut(g.get('description'), 38)} |"
+                f"| {fmt_stars(g['stars'])} | +{g['rate_24h']} | {win} | {d6} | {desc(g, 38)} |"
             )
 
     # 4) 涨速告警
@@ -254,7 +259,7 @@ def build_markdown(
             rate = g.get("rate_24h", g.get("delta_24h"))
             L.append(
                 f"- **[{g['full_name']}]({g['url']})** 24h **+{rate}** → ★{fmt_stars(g['stars'])}"
-                + (f" · {cut(g.get('description'), 55)}" if g.get("description") else "")
+                + (f" · {desc(g, 55)}" if g.get("description") else "")
             )
 
     # 5) Trending 镜像

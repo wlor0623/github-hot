@@ -25,7 +25,7 @@ def _normalize_item(it: dict, window_name: str) -> dict:
 
 
 def search_multi_window(client, cfg: dict) -> dict:
-    """运行 4 路全站 Search API 发现，按 repo_id 去重合并。
+    """运行 4 窗口全站 Search API 发现（7 日新星窗口双路检索：stars 倒序 + created 倒序），按 repo_id 去重合并。
 
     返回：
         {
@@ -51,8 +51,11 @@ def search_multi_window(client, cfg: dict) -> dict:
     w_upd = win_cfg.get("active_updated", {"min_stars": 500, "max_stars": 20000, "per_page": 50})
 
     queries = [
-        ("new_7d", f"created:>{d7} stars:>={w_new.get('min_stars', 50)} fork:false",
+        # 7 日新星双路检索：stars 倒序拿本周爆款新库，created 倒序补真正刚发布的低星新库
+        ("new_7d", f"created:>{d7} stars:>={w_new.get('min_stars', 20)} fork:false",
          "stars", min(w_new.get("per_page", 100), 100)),
+        ("new_7d", f"created:>{d7} stars:>={w_new.get('min_stars', 20)} fork:false",
+         "created", min(w_new.get("per_page", 100), 100)),
         ("rising_30d", f"created:{d30}..{d7} pushed:>{d7} stars:>={w_rise.get('min_stars', 150)} fork:false",
          "stars", min(w_rise.get("per_page", 100), 100)),
         ("sleeper_180d",
@@ -65,7 +68,7 @@ def search_multi_window(client, cfg: dict) -> dict:
 
     by_key: dict = {}
     new_7d_list: list[dict] = []
-    window_counts: dict[str, int] = {}
+    window_seen: dict[str, set] = {}
     warnings: list[str] = []
 
     for idx, (win_name, q, sort_by, per_page) in enumerate(queries):
@@ -79,11 +82,12 @@ def search_multi_window(client, cfg: dict) -> dict:
                 "per_page": per_page,
             })
             items = data.get("items", [])
-            window_counts[win_name] = len(items)
+            window_seen.setdefault(win_name, set())
             for raw in items:
                 norm = _normalize_item(raw, win_name)
                 if win_name == "new_7d":
                     new_7d_list.append(norm)
+                window_seen[win_name].add(norm["repo_id"] or norm["full_name"].lower())
                 key = norm["repo_id"] or norm["full_name"].lower()
                 if key in by_key:
                     existing = by_key[key]
@@ -98,13 +102,22 @@ def search_multi_window(client, cfg: dict) -> dict:
             window_counts[win_name] = 0
             warnings.append(f"radar[{win_name}]: {type(e).__name__}: {e}")
 
+    window_counts = {k: len(v) for k, v in window_seen.items()}
+
     candidates = list(by_key.values())
     candidates.sort(key=lambda x: -x["stars"])
-    # 7 日新星按创建时间倒序：最新发布的排最前（每天看新仓库的场景）
-    new_7d_list.sort(key=lambda x: x.get("created_at") or "", reverse=True)
+    # 7 日新星按创建时间倒序：最新发布的排最前（每天看新仓库的场景）；双路检索结果先去重
+    seen_keys: set = set()
+    new_7d_dedup: list[dict] = []
+    for it in new_7d_list:
+        k = it["repo_id"] or it["full_name"].lower()
+        if k not in seen_keys:
+            seen_keys.add(k)
+            new_7d_dedup.append(it)
+    new_7d_dedup.sort(key=lambda x: x.get("created_at") or "", reverse=True)
     return {
         "candidates": candidates,
-        "new_7d": new_7d_list[:top],
+        "new_7d": new_7d_dedup[:top],
         "window_counts": window_counts,
         "warnings": warnings,
     }

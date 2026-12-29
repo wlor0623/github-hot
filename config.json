@@ -3,10 +3,10 @@
   "trending_sinces": ["daily", "weekly"],
   "radar": {
     "days": 7,
-    "min_stars": 50,
-    "top": 30,
+    "min_stars": 20,
+    "top": 50,
     "windows": {
-      "new_7d": { "min_stars": 50, "per_page": 100 },
+      "new_7d": { "min_stars": 20, "per_page": 100 },
       "rising_30d": { "min_stars": 150, "per_page": 100 },
       "sleeper_180d": { "min_stars": 300, "max_stars": 25000, "per_page": 80 },
       "active_updated": { "min_stars": 500, "max_stars": 20000, "per_page": 50 }
@@ -35,6 +35,12 @@
     "feishu": true,
     "dingtalk": true,
     "wecom": true
+  },
+  "translate": {
+    "enabled": true,
+    "max_per_run": 300,
+    "concurrency": 6,
+    "timeout": 60
   },
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot"
