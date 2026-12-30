@@ -58,6 +58,8 @@ jobs:
         run: python -m src.main --mode "${{ github.event_name == 'push' && 'daily' || inputs.mode || 'auto' }}"
 
       - name: 组装站点
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python -m src.build_site
 
       - name: 提交数据与日报

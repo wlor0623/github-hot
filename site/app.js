@@ -1,4 +1,5 @@
-/* GitHub 7天爆款与热门监控站：读取 data/index.json 与 data/snapshots/*.json 渲染。 */
+/* GitHub 7天爆款与热门监控站：数据（index/快照/日报）全部加密存放于 data/enc/，
+   需输入访问密码（PBKDF2 派生密钥 + AES-GCM）解锁后解密渲染。 */
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -96,7 +97,7 @@ async function fetchJSON(url) {
 }
 
 async function loadSnap(date) {
-  if (!state.snaps[date]) state.snaps[date] = await fetchJSON(`data/snapshots/${date}.json`);
+  if (!state.snaps[date]) state.snaps[date] = await gateDecryptJSON(`snapshots/${date}.json`);
   return state.snaps[date];
 }
 
@@ -516,8 +517,20 @@ function renderReport(snap) {
   $('#snap-warnings').textContent = (snap.warnings || []).length ? '⚠ ' + snap.warnings.join('；') : '';
   const dates = (state.index.dates || []).slice().reverse();
   $('#report-links').innerHTML = dates.map(d =>
-    `<a href="${esc(state.index.repo_url)}/blob/main/reports/${d}.md" target="_blank" rel="noopener">📄 ${d} 日报</a>`).join('')
+    `<a href="#" data-report="${esc(d)}">📄 ${d} 日报</a>`).join('')
     || '<span class="muted">暂无存档</span>';
+  $$('#report-links a[data-report]').forEach(a => a.addEventListener('click', async e => {
+    e.preventDefault();
+    const holder = $('#report-view');
+    holder.hidden = false;
+    holder.textContent = '解密中…';
+    try {
+      holder.textContent = await gateDecryptText(`reports/${a.dataset.report}.json`);
+    } catch (err) {
+      holder.textContent = '解密失败：' + err.message;
+    }
+    holder.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
 }
 
 /* ---------- 编排 ---------- */
@@ -545,7 +558,96 @@ async function renderCurrent() {
   if (state.tab === 'report') renderReport(snap);
 }
 
+/* ---------- 访问密码解锁层 ---------- */
+
+const gate = {
+  meta: null,   // data/enc/meta.json：salt + iterations + 校验密文
+  key: null,    // 解锁后的 AES-GCM CryptoKey（仅存内存）
+};
+
+const GATE_PW_KEY = 'gate-pw';
+
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf;
+}
+
+async function gateDeriveKey(password) {
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBuf(gate.meta.salt), iterations: gate.meta.iterations, hash: 'SHA-256' },
+    keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+
+async function gateDecryptBytes(payload) {
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBuf(payload.iv) }, gate.key, b64ToBuf(payload.ct));
+}
+
+async function gateDecryptJSON(relPath) {
+  const payload = await fetchJSON(`data/enc/${relPath}`);
+  const buf = await gateDecryptBytes(payload);
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+
+async function gateDecryptText(relPath) {
+  const payload = await fetchJSON(`data/enc/${relPath}`);
+  return new TextDecoder().decode(await gateDecryptBytes(payload));
+}
+
+async function gateVerify() {
+  try {
+    const plain = await gateDecryptBytes(gate.meta); // meta 的 iv/ct 即校验密文
+    return new TextDecoder().decode(plain) === 'github-hot-gate-ok';
+  } catch (e) {
+    return false;
+  }
+}
+
+async function tryUnlock(password, { silent = false } = {}) {
+  const errEl = $('#gate-err');
+  const showErr = msg => { if (!silent) { errEl.textContent = msg; errEl.hidden = false; } };
+  if (!password) { showErr('请输入访问密码'); return false; }
+  try {
+    gate.key = await gateDeriveKey(password);
+    if (!await gateVerify()) {
+      showErr('密码不正确，请重试');
+      return false;
+    }
+    // 校验通过后再解密索引，避免错误密码触发后续请求
+    state.index = await gateDecryptJSON('index.json');
+  } catch (e) {
+    showErr('解锁失败：' + (e.message || e));
+    return false;
+  }
+  gate.unlocked = true;
+  sessionStorage.setItem(GATE_PW_KEY, password); // 刷新免重输，关掉标签页即失效
+  $('#gate').hidden = true;
+  await startApp();
+  return true;
+}
+
 async function init() {
+  try {
+    gate.meta = await fetchJSON('data/enc/meta.json');
+  } catch (e) {
+    $('#empty').hidden = false;
+    return;
+  }
+  const pwInput = $('#gate-pw');
+  $('#gate-btn').addEventListener('click', () => tryUnlock(pwInput.value));
+  pwInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(pwInput.value); });
+  $('#gate').hidden = false;
+  pwInput.focus();
+  // 本会话已输过密码则静默自动解锁
+  const saved = sessionStorage.getItem(GATE_PW_KEY);
+  if (saved) tryUnlock(saved, { silent: true });
+}
+
+async function startApp() {
   $$('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
   // 爆款榜筛选事件
@@ -584,12 +686,6 @@ async function init() {
     $('#repo-input').value = '';
   });
 
-  try {
-    state.index = await fetchJSON('data/index.json');
-  } catch (e) {
-    $('#empty').hidden = false;
-    return;
-  }
   if (!state.index.latest || !(state.index.dates || []).length) {
     $('#empty').hidden = false;
     return;

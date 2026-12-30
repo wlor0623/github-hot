@@ -18,6 +18,18 @@
 - **仓库内日报**：[reports/](reports/) 每天一份 Markdown；[data/snapshots/](data/snapshots/) 每天一份 JSON 快照
 - **消息推送**：飞书 / 钉钉 / 企业微信群机器人（Secrets 里配了哪个推哪个，推送内容置顶近 7 天爆款 TOP10）
 
+## 🔒 访问密码（数据加密保护）
+
+站点部署的全部数据内容（快照 / 日报 / 索引）都以访问密码派生密钥
+（PBKDF2-SHA256 ×150k → AES-256-GCM）加密后落盘，浏览器输入密码解锁后才能解密渲染；
+密码本身不进仓库（加密文件里只有 salt 和密文，改密码无需重跑采集）。
+
+- 密码存放在仓库 Secrets 的 `SITE_PASSWORD`（Actions「组装站点」步骤读取）；
+  本地测试用 `SITE_PASSWORD=你的密码 python -m src.build_site`
+- 换密码：更新 Secret 后重跑一次 workflow 即可，历史数据无需重新采集
+- ⚠️ 注意：仓库内 `data/`、`reports/` 的明文源数据仍随仓库提交（Actions 的数据存储），
+  若要彻底私有需把仓库设为 Private（私库部署 Pages 需 GitHub Pro 及以上）
+
 ## 架构
 
 ```

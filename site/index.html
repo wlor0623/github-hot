@@ -8,6 +8,20 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- 访问密码解锁层：所有数据内容加密存放，输入正确密码后才解密渲染 -->
+<div id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-icon">🔒</div>
+    <h2>私有监控站</h2>
+    <p class="muted">数据已加密保护，请输入访问密码查看</p>
+    <div class="gate-row">
+      <input id="gate-pw" type="password" placeholder="访问密码" autocomplete="current-password">
+      <button id="gate-btn">解锁</button>
+    </div>
+    <div id="gate-err" class="gate-err" hidden></div>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="wrap header-row">
     <div>
@@ -108,8 +122,9 @@
     <p class="panel-note muted">每日推送到飞书 / 钉钉 / 企业微信的内容存档：</p>
     <pre id="digest-text" class="digest"></pre>
     <div id="snap-warnings" class="muted"></div>
-    <h3>日报存档（仓库内 Markdown）</h3>
+    <h3>日报存档（点击解密查看）</h3>
     <div id="report-links" class="report-links"></div>
+    <pre id="report-view" class="digest" hidden></pre>
   </section>
 </main>
 
