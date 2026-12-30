@@ -2324,7 +2324,6 @@
     "openstatusHQ/openstatus",
     "opentofu/opentofu",
     "openvinotoolkit/openvino",
-    "openwaka/openwaka",
     "opf/openproject",
     "oraios/serena",
     "orkeveli1976/thicketry-scatter",
@@ -2580,6 +2579,7 @@
     "serilog/serilog",
     "serveroshq/panel",
     "servo/servo",
+    "setall-ai/setall",
     "sfumato-ai/seppia",
     "sfumato-ai/tela",
     "sgl-project/sglang-omni",
@@ -3078,5 +3078,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-30T04:35:18+00:00"
+  "generated_at": "2026-12-30T13:35:13+00:00"
 }
