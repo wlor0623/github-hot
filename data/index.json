@@ -877,7 +877,7 @@
     "VPSDance/ai-proxy-rules",
     "VRonGitHub/RustCord",
     "VUILabsAI/Luna-Translator",
-    "Valen-Team/open-skydive",
+    "Valen-Team/Valen-Skydive",
     "ValueCell-ai/ClawX",
     "VaneAi888/vane-gpt-image-skills",
     "VectifyAI/PageIndex",
@@ -1201,7 +1201,6 @@
     "bootdotdev/curriculum",
     "boracomet/go-anything",
     "borestad/blocklist-abuseipdb",
-    "botiverse/oar",
     "boxlite-ai/boxlite",
     "bq2015/FreeProxies",
     "brainintelli/BioSignal-Guided-LLM-Reinforcement-Learning",
@@ -1382,7 +1381,6 @@
     "datawhalechina/hello-agents",
     "datawhalechina/how-agentic",
     "datazip-inc/olake-go",
-    "daugf2527/maiyulao-cad",
     "davidondrej/cloudroom",
     "davila7/claude-code-templates",
     "dazacode/vilauncher",
@@ -2102,6 +2100,7 @@
     "magpie-community/plugins",
     "mahdibland/V2RayAggregator",
     "mainplane-ai/mainplane",
+    "maiyulao-family/maiyulao-cad",
     "majidmanzarpour/threejs-game-skills",
     "makecindy/cindy",
     "makeplane/plane",
@@ -2339,6 +2338,7 @@
     "nyosegawa/irodori-cpu",
     "nyosegawa/muse-talk",
     "oapi-codegen/oapi-codegen",
+    "oarstack/oar",
     "oatraven/pro-tools-audio-x64",
     "obra/superpowers",
     "obsidianmd/obsidian-skills",
@@ -3193,5 +3193,5 @@
   ],
   "site_url": "https://wlor0623.github.io/github-hot/",
   "repo_url": "https://github.com/wlor0623/github-hot",
-  "generated_at": "2026-12-31T04:46:05+00:00"
+  "generated_at": "2026-12-31T13:51:57+00:00"
 }
